@@ -2,18 +2,30 @@
 
 import * as React from "react"
 import Link from "next/link"
+import { usePathname } from "next/navigation"
 import { Menu, X } from "lucide-react"
 import { Button } from "@/components/ui/button"
 
 const NAV_LINKS = [
   { href: "/", label: "Home" },
-  { href: "/about", label: "About" },
-  { href: "/projects", label: "Projects" },
+  { href: "/#about", label: "About" },
   { href: "/contact", label: "Contact" },
 ]
 
 export function Navbar() {
   const [isOpen, setIsOpen] = React.useState(false)
+  const pathname = usePathname()
+
+  React.useEffect(() => {
+    setIsOpen(false)
+  }, [pathname])
+
+  React.useEffect(() => {
+    document.body.style.overflow = isOpen ? "hidden" : ""
+    return () => {
+      document.body.style.overflow = ""
+    }
+  }, [isOpen])
 
   return (
     <>
@@ -39,14 +51,16 @@ export function Navbar() {
 
           <div className="flex items-center gap-4">
             <Button asChild size="sm" className="hidden md:inline-flex">
-              <Link href="/contact">Get a Quote</Link>
+              <Link href="/contact">Contact Us</Link>
             </Button>
             <Button
               variant="outline"
               size="icon"
               className="md:hidden border-2 border-foreground rounded-none"
-              onClick={() => setIsOpen(!isOpen)}
+              onClick={() => setIsOpen((prev) => !prev)}
               aria-label="Toggle menu"
+              aria-expanded={isOpen}
+              aria-controls="mobile-menu"
             >
               {isOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
             </Button>
@@ -56,7 +70,7 @@ export function Navbar() {
 
       {/* Mobile Menu — Rendered as a portal-like sibling outside header to prevent z-index conflicts */}
       {isOpen && (
-        <div className="fixed inset-0 z-[9999] bg-background flex flex-col md:hidden">
+        <div id="mobile-menu" className="fixed inset-0 z-[9999] bg-background flex flex-col md:hidden">
           {/* Mobile Nav Header */}
           <div className="flex items-center justify-between h-16 px-4 border-b-2 border-foreground shrink-0">
             <Link href="/" className="font-bold text-xl tracking-tighter uppercase flex items-center gap-3" onClick={() => setIsOpen(false)}>
@@ -99,7 +113,7 @@ export function Navbar() {
           {/* CTA */}
           <div className="px-8 py-8 border-t-2 border-foreground shrink-0">
             <Button asChild size="lg" className="w-full text-lg rounded-none border-2 border-foreground shadow-print">
-              <Link href="/contact" onClick={() => setIsOpen(false)}>Get a Quote</Link>
+              <Link href="/contact" onClick={() => setIsOpen(false)}>Contact Us</Link>
             </Button>
           </div>
         </div>

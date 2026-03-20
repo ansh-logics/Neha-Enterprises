@@ -5,127 +5,204 @@ import { motion, useScroll, useTransform, useSpring } from "framer-motion";
 import { BookOpen, Layers, Printer, Package } from "lucide-react";
 
 const SERVICES = [
-  { 
-    title: "Editorial & Marketing", 
-    desc: "Elevate your brand with premium print quality. (Brochures, Catalogues & Magazines, Flyers & Leaflets)", 
-    icon: BookOpen, 
-    color: "bg-cyan" 
+  {
+    title: "Editorial & Marketing",
+    desc: "Brochures, Catalogues & Magazines, Flyers & Leaflets",
+    icon: BookOpen,
+    color: "bg-cyan",
+    tapeColor: "bg-cyan/70",
+    rotate: "-rotate-[1.5deg]",
   },
-  { 
-    title: "Business Essentials", 
-    desc: "Professional stationery for daily corporate needs. (Business Cards, Letterheads, Envelopes, Notepads)", 
-    icon: Layers, 
-    color: "bg-magenta" 
+  {
+    title: "Business Essentials",
+    desc: "Business Cards, Letterheads, Envelopes, Notepads",
+    icon: Layers,
+    color: "bg-magenta",
+    tapeColor: "bg-magenta/70",
+    rotate: "rotate-[1deg]",
   },
-  { 
-    title: "Promotional Products", 
-    desc: "Custom items that make your business memorable. (T-shirts & Apparel, Mugs, Key Rings, Badges)", 
-    icon: Printer, 
-    color: "bg-yellow" 
+  {
+    title: "Promotional Products",
+    desc: "T-shirts & Apparel, Mugs, Key Rings, Badges",
+    icon: Printer,
+    color: "bg-yellow",
+    tapeColor: "bg-yellow/80",
+    rotate: "-rotate-[0.5deg]",
   },
-  { 
-    title: "Large Format Printing", 
-    desc: "Big prints for big impact. (Banners, Standees, Hoardings, Posters)", 
-    icon: Package, 
-    color: "bg-foreground" 
+  {
+    title: "Large Format Printing",
+    desc: "Banners, Standees, Hoardings, Posters",
+    icon: Package,
+    color: "bg-foreground",
+    tapeColor: "bg-foreground/60",
+    rotate: "rotate-[1.5deg]",
   },
-  { 
-    title: "Corporate Materials", 
-    desc: "Structured solutions for organized operations. (Diaries & Planners, Calendars, Certificates)", 
-    icon: BookOpen, 
-    color: "bg-cyan" 
+  {
+    title: "Corporate Materials",
+    desc: "Diaries & Planners, Calendars, Certificates",
+    icon: BookOpen,
+    color: "bg-cyan",
+    tapeColor: "bg-cyan/70",
+    rotate: "-rotate-[1deg]",
   },
-  { 
-    title: "Labels & Packaging", 
-    desc: "Premium finishing for physical products. (Labels & Stickers, Custom Packaging, Folders)", 
-    icon: Package, 
-    color: "bg-magenta" 
+  {
+    title: "Labels & Packaging",
+    desc: "Labels & Stickers, Custom Packaging, Folders",
+    icon: Package,
+    color: "bg-magenta",
+    tapeColor: "bg-magenta/70",
+    rotate: "rotate-[0.5deg]",
   },
 ];
 
+/* ── Tape strip component ───────────────────────────────────────── */
+function Tape({ color = "bg-foreground/40", rotate = "rotate-[-35deg]", style = {} }: {
+  color?: string;
+  rotate?: string;
+  style?: React.CSSProperties;
+}) {
+  return (
+    <div
+      className={`absolute w-12 h-5 ${color} ${rotate} z-20 opacity-80`}
+      style={{
+        backdropFilter: "blur(1px)",
+        boxShadow: "0 1px 3px rgba(0,0,0,0.15)",
+        // subtle inner texture lines to mimic tape
+        backgroundImage:
+          "repeating-linear-gradient(90deg, transparent, transparent 3px, rgba(255,255,255,0.12) 3px, rgba(255,255,255,0.12) 4px)",
+        ...style,
+      }}
+    />
+  );
+}
+
 export function ServicesScroll() {
   const targetRef = useRef<HTMLDivElement>(null);
-  const { scrollYProgress } = useScroll({
-    target: targetRef,
-  });
+  const { scrollYProgress } = useScroll({ target: targetRef });
 
-  // Use a smooth spring to soften the translation, mimicking ease-out
   const smoothProgress = useSpring(scrollYProgress, {
     stiffness: 100,
     damping: 30,
-    restDelta: 0.001
+    restDelta: 0.001,
   });
 
-  // Map scroll progress (0 -> 1) to horizontal translation (0% -> -75% assuming 4 cards roughly 100vw total extra)
-  // To show all 4 cards horizontally, we must slide left by 100% minus the viewport width. Wait, the inner container width dictates this.
-  // Actually, animating the x percent is simpler: x: ["0%", "-50%"] depending on wrapper width.
-  // Using 'x' directly on a flex container:
-  const x = useTransform(smoothProgress, [0, 1], ["0%", "-70%"]); // -70% covers sliding 6 elements
+  const x = useTransform(smoothProgress, [0, 1], ["0%", "-70%"]);
 
   return (
-    <section ref={targetRef} className="relative h-auto md:h-[300vh] bg-background border-b-2 border-foreground">
-      {/* Sticky Container */}
-      <div className="md:sticky top-0 h-auto md:h-screen flex flex-col justify-center overflow-hidden border-t-2 border-foreground">
-        
-        {/* Header Block Desktop / Mobile */}
-        <div className="relative md:absolute top-0 left-0 w-full p-8 md:p-12 z-20 pointer-events-none bg-background md:bg-transparent border-b-2 border-foreground md:border-none">
-          <h2 className="text-4xl sm:text-5xl lg:text-6xl font-black uppercase tracking-tighter text-foreground mb-4 md:mix-blend-difference md:text-background">
-            Our Core <br className="hidden md:block"/> Expertise
-          </h2>
-          <p className="text-lg font-bold uppercase tracking-tight max-w-md md:mix-blend-difference md:text-background text-foreground">
-            From high-end editorial magazines to custom structural packaging.
-          </p>
+    <section ref={targetRef} className="relative h-auto md:h-[270vh] bg-background">
+
+      <div className="md:sticky top-0 h-auto md:h-screen flex flex-col justify-center overflow-hidden">
+
+        {/* ── SERVICES banner — centered & taped to the wall ─────── */}
+        <div className="relative md:absolute top-0 left-0 w-full flex justify-center px-8 md:px-12 pt-10 pb-6 md:pb-0 z-20 pointer-events-none">
+          <div className="relative inline-block">
+            {/* Tape strip on top-left corner of heading */}
+            <Tape
+              color="bg-yellow/80"
+              rotate="rotate-[-38deg]"
+              style={{ top: -10, left: 16 }}
+            />
+            {/* Tape strip on top-right corner */}
+            <Tape
+              color="bg-cyan/80"
+              rotate="rotate-[34deg]"
+              style={{ top: -10, right: 16 }}
+            />
+
+            <div className="bg-foreground text-background px-12 py-6 md:py-8 -rotate-[0.4deg] shadow-[6px_6px_0_0_#a19f99]">
+              <p className="text-xs font-bold uppercase tracking-[0.3em] text-background/50 mb-1 text-center">
+                What We Do
+              </p>
+              <h2 className="text-6xl sm:text-7xl lg:text-8xl font-black uppercase tracking-tighter leading-none text-center">
+                Services
+              </h2>
+            </div>
+          </div>
         </div>
 
-        {/* Horizontal Scroll Track (Desktop active, Mobile static wrap) */}
-        <motion.div 
-          style={{ x }} 
-          className="hidden md:flex gap-12 px-[10vw] pt-32 pb-16 items-center w-max"
+        {/* ── Desktop horizontal scroll track ─────────────────────── */}
+        <motion.div
+          style={{ x }}
+          className="hidden md:flex gap-14 px-[10vw] pt-40 pb-16 items-start w-max"
         >
           {SERVICES.map((service, idx) => (
-            <div 
-              key={idx} 
-              className="w-[45vw] lg:w-[35vw] shrink-0 bg-card border-2 border-foreground shadow-[4px_4px_0_0_#D6D2C8] flex flex-col pt-16 px-12 pb-12 relative overflow-hidden group hover:-translate-y-2 transition-transform duration-300 ease-out"
+            <div
+              key={idx}
+              className={`relative w-[40vw] lg:w-[30vw] shrink-0 ${service.rotate} hover:rotate-0 transition-transform duration-300 ease-out`}
             >
-              {/* Color Accents */}
-              <div className={`absolute top-0 left-0 w-full h-2 ${service.color}`} />
-              
-              <div className="w-16 h-16 bg-background border-2 border-foreground shadow-[2px_2px_0_0_#D6D2C8] flex items-center justify-center text-foreground mb-12 -rotate-[1deg] group-hover:rotate-[0deg] transition-transform">
-                <service.icon className="w-8 h-8" />
-              </div>
-              <h3 className="text-3xl lg:text-4xl font-black uppercase tracking-tight mb-4">{service.title}</h3>
-              <p className="text-lg text-foreground/80 font-medium leading-relaxed max-w-[90%]">
-                {service.desc}
-              </p>
+              {/* Tape strips — top-left and top-right */}
+              <Tape
+                color={service.tapeColor}
+                rotate="rotate-[-38deg]"
+                style={{ top: -10, left: 20 }}
+              />
+              <Tape
+                color={service.tapeColor}
+                rotate="rotate-[34deg]"
+                style={{ top: -10, right: 20 }}
+              />
 
-              {/* Decorative Number */}
-              <div className="absolute top-4 right-4 bg-foreground text-background font-bold text-xs uppercase px-2 py-1 tracking-widest">
-                0{idx + 1}
+              {/* Card */}
+              <div className="bg-card border-2 border-foreground shadow-[6px_6px_0_0_#a19f99] flex flex-col pt-14 px-10 pb-10 relative overflow-hidden group">
+                {/* CMYK top color strip */}
+                <div className={`absolute top-0 left-0 w-full h-1.5 ${service.color}`} />
+
+                <div className="w-14 h-14 bg-background border-2 border-foreground shadow-[2px_2px_0_0_#D6D2C8] flex items-center justify-center text-foreground mb-10">
+                  <service.icon className="w-7 h-7" />
+                </div>
+
+                <h3 className="text-2xl lg:text-3xl font-black uppercase tracking-tight mb-3">
+                  {service.title}
+                </h3>
+                <p className="text-base text-foreground/70 font-medium leading-relaxed">
+                  {service.desc}
+                </p>
+
+                {/* Number tag */}
+                <div className="absolute top-3 right-3 bg-foreground text-background font-bold text-xs uppercase px-2 py-1 tracking-widest">
+                  0{idx + 1}
+                </div>
               </div>
             </div>
           ))}
         </motion.div>
 
-        {/* Mobile View (Static Stack) */}
-        <div className="md:hidden flex flex-col gap-8 px-6 pt-12 pb-16 w-full relative">
+        {/* ── Mobile static stack ──────────────────────────────────── */}
+        <div className="md:hidden flex flex-col gap-10 px-6 pt-6 pb-16 w-full">
           {SERVICES.map((service, idx) => (
-            <div 
-              key={idx} 
-              className="w-full shrink-0 bg-card border-2 border-foreground shadow-[4px_4px_0_0_#D6D2C8] flex flex-col pt-12 px-6 pb-8 relative overflow-hidden"
+            <div
+              key={idx}
+              className={`relative ${service.rotate}`}
             >
-              {/* Color Accents */}
-              <div className={`absolute top-0 left-0 w-full h-2 ${service.color}`} />
-              
-              <div className="w-12 h-12 bg-background border-2 border-foreground shadow-[2px_2px_0_0_#D6D2C8] flex items-center justify-center text-foreground mb-8">
-                <service.icon className="w-6 h-6" />
-              </div>
-              <h3 className="text-2xl font-black uppercase tracking-tight mb-3">{service.title}</h3>
-              <p className="text-base text-foreground/80 font-medium leading-relaxed">
-                {service.desc}
-              </p>
+              {/* Tape strips */}
+              <Tape
+                color={service.tapeColor}
+                rotate="rotate-[-38deg]"
+                style={{ top: -10, left: 16 }}
+              />
+              <Tape
+                color={service.tapeColor}
+                rotate="rotate-[34deg]"
+                style={{ top: -10, right: 16 }}
+              />
 
-              <div className="absolute top-4 right-4 bg-foreground text-background font-bold text-xs uppercase px-2 py-1 tracking-widest">
-                0{idx + 1}
+              <div className="bg-card border-2 border-foreground shadow-[4px_4px_0_0_#a19f99] flex flex-col pt-12 px-6 pb-8 relative overflow-hidden">
+                <div className={`absolute top-0 left-0 w-full h-1.5 ${service.color}`} />
+
+                <div className="w-12 h-12 bg-background border-2 border-foreground flex items-center justify-center text-foreground mb-7">
+                  <service.icon className="w-6 h-6" />
+                </div>
+
+                <h3 className="text-xl font-black uppercase tracking-tight mb-2">
+                  {service.title}
+                </h3>
+                <p className="text-sm text-foreground/70 font-medium leading-relaxed">
+                  {service.desc}
+                </p>
+
+                <div className="absolute top-3 right-3 bg-foreground text-background font-bold text-xs uppercase px-2 py-1 tracking-widest">
+                  0{idx + 1}
+                </div>
               </div>
             </div>
           ))}
